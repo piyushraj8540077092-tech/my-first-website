@@ -3,45 +3,168 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Piyush Raj Portfolio</title>
-
+    <title>Piyush Raj Store</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
-    <header>
-        <h1>Piyush Raj</h1>
-
-        <p>Future AI Developer & Entrepreneur</p>
-
-        <button>Contact Me</button>
+    <header class="site-header">
+        <div class="brand">
+            <h1>Piyush Tech Store</h1>
+            <p>AI tools, digital products, and growth assets built for creators and founders.</p>
+        </div>
+        <nav class="main-nav">
+            <a href="#products">Products</a>
+            <a href="#features">Why Choose Us</a>
+            <a href="#contact">Contact</a>
+        </nav>
     </header>
 
-    <section class="about">
+    <main>
+        <section class="hero">
+            <div class="hero-copy">
+                <h2>Shop the future of AI-first products</h2>
+                <p>Discover curated digital tools, templates, and launch-ready assets designed to help you move faster and build smarter.</p>
+                <button class="primary-btn" onclick="scrollToSection('products')">Explore Products</button>
+            </div>
+            <div class="hero-image">
+                <div class="store-card">
+                    <span>Best Seller</span>
+                    <h3>AI Growth Kit</h3>
+                    <p>Start building with premium prompts, automations, and business-ready workflows.</p>
+                </div>
+            </div>
+        </section>
 
-        <h2>About Me</h2>
+        <section id="products" class="products-section">
+            <div class="section-heading">
+                <h2>Featured Products</h2>
+                <p>Pick your favorite product and add it to the cart in one click.</p>
+            </div>
+            <div class="product-grid" id="productGrid"></div>
+        </section>
 
-        <p>
-            I am learning Web Development, AI, SaaS and Business.
-            I want to build successful AI products and companies.
-        </p>
+        <section class="cart-section">
+            <div class="cart-panel">
+                <h2>Your Cart</h2>
+                <div id="cartItems" class="cart-items">
+                    <p class="empty-cart">Your cart is empty.</p>
+                </div>
+                <div class="cart-summary">
+                    <p>Total: <span id="cartTotal">$0.00</span></p>
+                    <button class="secondary-btn" id="checkoutBtn" disabled>Checkout</button>
+                </div>
+            </div>
+        </section>
 
-    </section>
+        <section id="features" class="info-section">
+            <h2>Why Choose Piyush Store</h2>
+            <div class="info-grid">
+                <div>
+                    <h3>AI-First Products</h3>
+                    <p>Everything is built to save time, automate workflows, and launch smarter.</p>
+                </div>
+                <div>
+                    <h3>Polished Design</h3>
+                    <p>Ready-made assets that look professional and work beautifully on any screen.</p>
+                </div>
+                <div>
+                    <h3>Instant Delivery</h3>
+                    <p>Easy access to downloads, templates, and guides as soon as you buy.</p>
+                </div>
+            </div>
+        </section>
 
-    <section class="skills">
+        <section id="contact" class="contact-section">
+            <h2>Contact</h2>
+            <p>Have a question or want a custom package? Reach out and I’ll respond fast.</p>
+            <a class="primary-btn" href="mailto:hello@piyushstore.com">Email Me</a>
+        </section>
+    </main>
 
-        <h2>Skills</h2>
+    <script>
+        const products = [
+            { id: 1, name: "AI Growth Kit", price: 39.00, description: "Launch faster with prompts, templates, and product workflows." },
+            { id: 2, name: "Web App Starter", price: 29.00, description: "Build a responsive landing page and dashboard with modern UI." },
+            { id: 3, name: "SaaS Pitch Deck", price: 19.00, description: "Investor-ready presentation slides for your next raise." },
+            { id: 4, name: "Chatbot Template", price: 24.00, description: "AI assistant UI and workflow template ready to integrate." }
+        ];
 
-        <ul>
-            <li>HTML</li>
-            <li>CSS</li>
-            <li>JavaScript</li>
-            <li>AI Tools</li>
-        </ul>
+        const cart = [];
 
-    </section>
+        function formatPrice(value) {
+            return "$" + value.toFixed(2);
+        }
 
+        function renderProducts() {
+            const grid = document.getElementById("productGrid");
+            grid.innerHTML = products.map(product => `
+                <article class="product-card">
+                    <div>
+                        <h3>${product.name}</h3>
+                        <p>${product.description}</p>
+                    </div>
+                    <div class="product-footer">
+                        <span>${formatPrice(product.price)}</span>
+                        <button onclick="addToCart(${product.id})">Add to Cart</button>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function renderCart() {
+            const cartItems = document.getElementById("cartItems");
+            const checkoutBtn = document.getElementById("checkoutBtn");
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="empty-cart">Your cart is empty.</p>';
+                checkoutBtn.disabled = true;
+                document.getElementById("cartTotal").textContent = formatPrice(0);
+                return;
+            }
+
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.name}</strong>
+                        <span>${item.quantity} × ${formatPrice(item.price)}</span>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})">Remove</button>
+                </div>
+            `).join("");
+
+            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            document.getElementById("cartTotal").textContent = formatPrice(total);
+            checkoutBtn.disabled = false;
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const item = cart.find(entry => entry.id === productId);
+            if (item) {
+                item.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            renderCart();
+        }
+
+        function removeFromCart(productId) {
+            const index = cart.findIndex(entry => entry.id === productId);
+            if (index !== -1) cart.splice(index, 1);
+            renderCart();
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderProducts();
+            renderCart();
+            document.getElementById("checkoutBtn").addEventListener("click", () => {
+                alert("Thanks for shopping! This demo does not process payments yet.");
+            });
+        });
+    </script>
 </body>
 </html>
 {"name":"futuristic_ai_portfolio_piyush","type":"code/react","content":"export default function Portfolio() {\n  return (\n    <div className="min-h-screen bg-black text-white overflow-hidden">\n      {/* Background Glow /}\n      <div className="absolute top-0 left-0 w-96 h-96 bg-cyan-500/20 blur-3xl rounded-full">\n      <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/20 blur-3xl rounded-full">\n\n      {/ Navbar /}\n      <nav className="flex justify-between items-center px-8 py-6 border-b border-white/10 backdrop-blur-md sticky top-0 z-50 bg-black/40">\n        <h1 className="text-2xl font-bold tracking-widest text-cyan-400">\n          PIYUSH\n        \n\n        <div className="flex gap-6 text-sm md:text-base text-gray-300">\n          <a href="#about" className="hover:text-cyan-400 transition">About\n          <a href="#skills" className="hover:text-cyan-400 transition">Skills\n          <a href="#projects" className="hover:text-cyan-400 transition">Projects\n          <a href="#contact" className="hover:text-cyan-400 transition">Contact\n        \n      \n\n      {/ Hero Section /}\n      <section className="relative flex flex-col items-center justify-center text-center px-6 py-32">\n        <div className="border border-cyan-400/30 bg-white/5 backdrop-blur-xl rounded-3xl p-10 max-w-4xl shadow-2xl shadow-cyan-500/20">\n          <p className="uppercase tracking-[6px] text-cyan-400 text-sm mb-4">\n            Future AI Entrepreneur\n          \n\n          <h1 className="text-5xl md:text-7xl font-black leading-tight">\n            Piyush Raj\n          \n\n          <p className="mt-6 text-gray-300 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">\n            Building futuristic AI apps, SaaS products, and powerful digital businesses.\n          \n\n          <div className="mt-10 flex flex-wrap gap-4 justify-center">\n            <button className="px-8 py-4 rounded-2xl bg-cyan-400 text-black font-bold hover:scale-105 transition">\n              Hire Me\n            \n\n            <button className="px-8 py-4 rounded-2xl border border-white/20 hover:border-cyan-400 hover:text-cyan-400 transition">\n              View Projects\n            \n          \n        \n      \n\n      {/ About */}\n      <section id="about" className="px-6 py-24 max-w-6xl mx-auto">\n        <div className="grid md:grid-cols-2 gap-12 items-center">\n          \n            <h2 className="text-4xl font-bold text-cyan-400 mb-6">\n              About Me\n            \n\n            <p className="text-gray-300 leading
